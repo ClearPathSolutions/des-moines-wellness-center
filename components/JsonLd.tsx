@@ -68,7 +68,7 @@ export default function LocalBusinessJsonLd({ config }: { config: SiteConfig }) 
       { '@type': 'City', name: 'Ankeny' },
       { '@type': 'AdministrativeArea', name: 'Polk County' },
     ],
-    medicalSpecialty: 'Addiction Medicine',
+    // No medicalSpecialty: "Addiction Medicine" is not a schema.org MedicalSpecialty value.
     description: site.tagline,
     /* Merged into this node rather than emitted as a second Organization, which
        would split the entity. Absent until the policy page is live, so the
