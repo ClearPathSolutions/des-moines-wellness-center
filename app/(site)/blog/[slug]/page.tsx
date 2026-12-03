@@ -15,15 +15,18 @@ import RelatedPosts, { pickRelated } from '@/components/RelatedPosts'
 
 const BRAND_SUFFIX = ' | Des Moines Wellness Center'
 
-/** Title tag for a Clarion post. When the SEO title is just the headline, the
- *  <title> and <h1> are identical (an audit finding), so the brand is appended
- *  — but only while the result stays within 70 characters. */
+/** Longest blog-post <title> we aim for (ClickUp 1dfjb8tm5yn). */
+const BLOG_TITLE_MAX = 60
+
+/** Title tag for a blog post (Clarion or local), also used for og:title: the
+ *  SEO title when set, else the headline (the <h1>). Any brand already on it is
+ *  stripped, then BRAND_SUFFIX is added only while the result stays within 60
+ *  characters. Never truncated, never "…". */
 function postTitle(seoTitle: string | null, headline: string): string {
-  const base = seoTitle ?? headline
-  if (base.trim().toLowerCase() === headline.trim().toLowerCase() && (base + BRAND_SUFFIX).length <= 70) {
-    return base + BRAND_SUFFIX
-  }
-  return base
+  const base = (seoTitle?.trim() || headline)
+    .replace(/\s*[|–—-]\s*Des Moines Wellness( Center)?\s*$/i, '')
+    .trim()
+  return (base + BRAND_SUFFIX).length <= BLOG_TITLE_MAX ? base + BRAND_SUFFIX : base
 }
 
 /** Every post from both sources, newest first — same merge as /blog. */
@@ -107,17 +110,18 @@ export async function generateMetadata({
 
   const local = localPost(slug)
   if (local) {
+    const localTitle = postTitle(local.seo.title || null, local.hero.headline)
     return {
-      title: { absolute: local.seo.title },
+      title: { absolute: localTitle },
       description: local.seo.description,
       alternates: { canonical: path },
       openGraph: {
         type: 'article',
-        title: local.seo.title,
+        title: localTitle,
         description: local.seo.description,
         url: path,
         // Same replace-not-merge trap as the other routes.
-        images: [{ url: '/og.jpg', width: 1200, height: 630, alt: local.seo.title }],
+        images: [{ url: '/og.jpg', width: 1200, height: 630, alt: localTitle }],
       },
     }
   }
