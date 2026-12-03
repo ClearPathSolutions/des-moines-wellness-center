@@ -5,6 +5,7 @@ import type { SiteConfig } from '@/lib/types'
 import { verifiedAccreditations } from '@/lib/content'
 import { EDITORIAL_POLICY_PATH, policyIsLive } from '@/lib/editorialPolicy'
 import { canonicalPath } from '@/lib/urls'
+import CorrespondenceDisclaimer from './CorrespondenceDisclaimer'
 
 /** Keyed by `site.social[].platform`. Adding a platform to the config without
  *  adding it here is a type error rather than a silently missing icon. */
@@ -90,6 +91,13 @@ export default function Footer({ config }: { config: SiteConfig }) {
             </ul>
           </div>
         ))}
+      </div>
+
+      <div className="container-page pb-12">
+        <CorrespondenceDisclaimer
+          variant="compact"
+          className="max-w-4xl border-t border-white/10 pt-8"
+        />
       </div>
 
       {accreditations.length ? (

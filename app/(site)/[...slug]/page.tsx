@@ -5,6 +5,7 @@ import CollectionGrid from '@/components/CollectionGrid'
 import FacilityGallery from '@/components/FacilityGallery'
 import FacilityVideo from '@/components/FacilityVideo'
 import TeamFaces from '@/components/TeamFaces'
+import CorrespondenceDisclaimer from '@/components/CorrespondenceDisclaimer'
 import {
   BreadcrumbJsonLd,
   FaqJsonLd,
@@ -223,6 +224,18 @@ export default async function CatchAllPage({
           </div>
         ) : null}
       </>
+    )
+  }
+
+  // /contact: the disclaimer sits directly under the phone / email / address
+  // cards (the page's first section), continuing that section's cream band.
+  if (page.slug === 'contact') {
+    collection = (
+      <div className="-mt-8 bg-cream pb-16 sm:-mt-12 sm:pb-24">
+        <div className="container-page">
+          <CorrespondenceDisclaimer variant="full" className="mx-auto max-w-4xl" />
+        </div>
+      </div>
     )
   }
 
