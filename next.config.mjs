@@ -10,48 +10,20 @@ const VENDORS = {
   trustindex: 'https://cdn.trustindex.io',
   // Keyless Google Maps embed (T-12).
   maps: 'https://www.google.com',
-  // Google Tag Manager, plus the Google marketing endpoints a container
-  // normally reaches once GA4 or Ads tags are configured in it. GTM can load
-  // arbitrary tags, so this list covers the usual set rather than everything —
-  // revisit it against the tags actually published in the container before
-  // promoting the policy from report-only to enforcing.
-  gtm: 'https://www.googletagmanager.com',
-  // Note the bare host as well as the wildcard: the container collects to
-  // `analytics.google.com`, and a CSP `*.analytics.google.com` does not match a
-  // hostname with nothing in front of it.
-  googleAnalytics:
-    'https://analytics.google.com https://*.analytics.google.com https://www.google-analytics.com https://*.google-analytics.com',
-  googleAds: 'https://*.doubleclick.net',
-  // Microsoft Clarity (session replay + heatmaps) and the Bing pixel it links
-  // to. Both arrive through the GTM container rather than from this codebase.
-  clarity: 'https://*.clarity.ms',
-  bing: 'https://c.bing.com',
 }
 
-// Every origin above was taken from the requests the published container
-// actually makes, observed on a real page load, rather than from a generic
-// allowlist. As of this commit GTM-WH4BQ54G publishes GA4 G-SLJ88ZSZ4L, Google
-// Ads AW-18375305584 (including view-through conversion), Microsoft Clarity
-// xye1rsrjkq and a Bing pixel. Tags can be added in the container without any
-// change here, so re-check this list before promoting the policy from
-// report-only to enforcing — a tag added later will be reported, not blocked,
-// and is easy to miss.
-
-// Reported, not enforced. The site loads four third-party scripts — call
-// tracking, the Clarion chat widget, Trustindex reviews, and the GTM container
-// — that inject their own styles and sub-resources; enforcing a policy before
-// we have report data risks silently breaking the chat widget or the reviews
-// carousel. Collect violations first, tighten, then promote to
-// `Content-Security-Policy`.
+// Reported, not enforced. The site loads three third-party scripts — call
+// tracking, the Clarion chat widget and Trustindex reviews — that inject their
+// own styles and sub-resources; enforcing a policy before we have report data
+// risks silently breaking the chat widget or the reviews carousel. Collect
+// violations first, tighten, then promote to `Content-Security-Policy`.
 //
-// GTM is the reason this cannot simply be promoted once it looks quiet: it
-// loads whatever tags the container publishes, so the set of origins is not
-// fixed by anything in this repo. (Clarion's forms-capture.v1.js used to be the
-// fourth script here; it was removed when the insurance form moved to the
-// server-side relay in app/api/verify-insurance.)
+// (Clarion's forms-capture.v1.js used to be loaded here too; it was removed
+// when the insurance form moved to the server-side relay in
+// app/api/verify-insurance.)
 const cspReportOnly = [
   `default-src 'self'`,
-  `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${VENDORS.callTracking} ${VENDORS.clarionScripts} ${VENDORS.trustindex} ${VENDORS.gtm} ${VENDORS.googleAnalytics} ${VENDORS.googleAds} ${VENDORS.clarity}`,
+  `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${VENDORS.callTracking} ${VENDORS.clarionScripts} ${VENDORS.trustindex}`,
   `style-src 'self' 'unsafe-inline' ${VENDORS.trustindex}`,
   // api.clarionlabs.ai is named explicitly even though the `https:` wildcard
   // below already matches it. The wildcard is a placeholder: it has to go when
@@ -60,11 +32,11 @@ const cspReportOnly = [
   // the wildcard would silently break every post's cover image.
   `img-src 'self' data: blob: ${VENDORS.clarionApi} https:`,
   `font-src 'self' data:`,
-  `connect-src 'self' ${VENDORS.clarionApi} ${VENDORS.clarionSocket} ${VENDORS.callTracking} ${VENDORS.trustindex} ${VENDORS.gtm} ${VENDORS.googleAnalytics} ${VENDORS.googleAds} ${VENDORS.maps} ${VENDORS.clarity} ${VENDORS.bing}`,
+  `connect-src 'self' ${VENDORS.clarionApi} ${VENDORS.clarionSocket} ${VENDORS.callTracking} ${VENDORS.trustindex} ${VENDORS.maps}`,
   // callTracking is here for the FormReactor embed on /recovery-lp/, which is
   // an iframe on CTM's own host. Report-only today, so its absence was not
   // breaking the form — but it would have the moment this is enforced.
-  `frame-src 'self' ${VENDORS.callTracking} ${VENDORS.trustindex} ${VENDORS.maps} ${VENDORS.gtm} ${VENDORS.googleAds}`,
+  `frame-src 'self' ${VENDORS.callTracking} ${VENDORS.trustindex} ${VENDORS.maps}`,
   `object-src 'none'`,
   `base-uri 'self'`,
   `form-action 'self'`,
