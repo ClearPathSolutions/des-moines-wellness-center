@@ -11,6 +11,7 @@ import { policyIsLive } from '@/lib/editorialPolicy'
 import { ArticleJsonLd, BreadcrumbJsonLd, FaqJsonLd } from '@/components/JsonLd'
 import { canonicalPath, canonicalUrl } from '@/lib/urls'
 import { cleanCmsHtml } from '@/lib/cmsHtml'
+import { h1Overrides } from '@/lib/h1-overrides'
 import RelatedPosts, { pickRelated } from '@/components/RelatedPosts'
 
 const BRAND_SUFFIX = ' | Des Moines Wellness Center'
@@ -263,7 +264,7 @@ export default async function BlogPostPage({
               All articles
             </Link>
 
-            <h1 className="mt-5">{post.title}</h1>
+            <h1 className="mt-5">{h1Overrides[slug] ?? post.title}</h1>
 
             <ArticleByline
               author={post.authorName ? { name: post.authorName } : null}

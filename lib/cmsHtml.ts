@@ -58,6 +58,52 @@ function stripNofollow(tag: string): string {
   })
 }
 
+const sameUrl = (a: string, b: string) =>
+  a.trim().replace(/\/+$/, '').toLowerCase() === b.trim().replace(/\/+$/, '').toLowerCase()
+
+const decode = (s: string) => s.replace(/&amp;/g, '&')
+
+/**
+ * Reference lists render each source as `Citation text. - <a>https://…</a>`, so the link
+ * text is the bare URL and the site audit flags it as "Links with no anchor text"
+ * (ClickUp 1dfjb8ttb06). Within one <p> or <li>, a link whose visible text is its own href
+ * takes the citation text before the ` - ` as its text, and the ` - ` is dropped. A leading
+ * `[n]` marker stays outside the link. A reference item (<li id="refN">) with no citation
+ * text gets the site's host name instead. Every other link is left alone; rel and target
+ * are kept.
+ */
+function citationLinkText(html: string): string {
+  // Citation text, then " - ", then a link whose text is a URL, at the end of the block.
+  const cited =
+    /(<(p|li)\b[^>]*>)((?:(?!<\/?(?:p|li|ul|ol|div|h\d)\b)[\s\S])*?)\s+[-–—]\s+(<a\b[^>]*\shref=("|')([^"']+)\5[^>]*>)\s*([^<]+?)\s*<\/a>/gi
+  let out = html.replace(
+    cited,
+    (whole, open: string, _tag: string, before: string, aOpen: string, _q: string, href: string, text: string) => {
+      if (!sameUrl(decode(text), decode(href))) return whole
+      const lead = before.match(/^\s*(\[\d+\]\s*)/)
+      const marker = lead ? lead[1] : ''
+      const citation = before.slice(marker.length).trim()
+      if (!citation.replace(/<[^>]+>/g, '').trim()) return whole
+      return `${open}${marker}${aOpen}${citation}</a>`
+    }
+  )
+  // Reference items with no citation text at all: <li id="refN"> … <a href=X>X</a>.
+  out = out.replace(/<li\b[^>]*\sid=("|')ref\d+\1[^>]*>[\s\S]*?<\/li>/gi, (li) =>
+    li.replace(
+      /(<a\b[^>]*\shref=("|')([^"']+)\2[^>]*>)\s*([^<]+?)\s*<\/a>/gi,
+      (a, aOpen: string, _q: string, href: string, text: string) => {
+        if (!sameUrl(decode(text), decode(href))) return a
+        try {
+          return `${aOpen}${new URL(decode(href)).hostname.replace(/^www\./, '')}</a>`
+        } catch {
+          return a
+        }
+      }
+    )
+  )
+  return out
+}
+
 export function cleanCmsHtml(html: string, opts: CmsHtmlOptions): string {
   if (!html) return html
   const own = bareHost(new URL(opts.siteUrl).hostname)
@@ -99,6 +145,8 @@ export function cleanCmsHtml(html: string, opts: CmsHtmlOptions): string {
   })
   // Unlinked citations render as plain text.
   out = out.replace(/<a data-unlinked="true">([\s\S]*?)<\/a>/gi, '$1')
+
+  out = citationLinkText(out)
 
   const alt = escapeAttr(opts.fallbackAlt)
   out = out.replace(/<img\b[^>]*>/gi, (tag) => {
