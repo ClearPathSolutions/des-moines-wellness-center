@@ -165,14 +165,14 @@ const nextConfig = {
       // on printed material, so it has to be short and typo-proof.
       //
       // Temporary (307) on purpose. This points at a single ADP requisition
-      // (jobId=551516). Reqs close and ids change, and a permanent redirect
+      // (jobId=562857; was 551516 until Dec 2026). Reqs close and ids change, and a permanent redirect
       // would already be cached in the browser of everyone who ever used it,
       // with no way to pull it back. Make it permanent only if /nursing becomes
       // a stable careers destination rather than one job.
       {
         source: '/nursing/',
         destination:
-          'https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=e1094ba9-8b93-4f55-9dab-3102a4eaaa49&ccId=9201562455183_2&jobId=551516&lang=en_US',
+          'https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=e1094ba9-8b93-4f55-9dab-3102a4eaaa49&ccId=9201562455183_2&jobId=562857&lang=en_US',
         permanent: false,
       },
 
